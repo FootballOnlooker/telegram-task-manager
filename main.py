@@ -1,3 +1,8 @@
+import json
+
+TASKS_FILE = 'tasks.json'
+
+
 def show_menu():
     print('=== TASK MANAGER ===\n1. Add task\n2. Show tasks\n3. Complete task\n4. Delete task\n5. Exit\n')
 
@@ -6,10 +11,11 @@ def add_task(tasks):
     task = input('Enter task title: ').strip()
     if not task:
         print('Task title cannot be empty.\n')
-        return
+        return False
     tasks.append({'title': task,
                   'done': False})
     print('Task successfully added!\n')
+    return True
 
 
 def show_tasks(tasks):
@@ -41,33 +47,54 @@ def get_task_index(tasks):
 def complete_task(tasks):
     index = get_task_index(tasks)
     if index is None:
-        return
+        return False
+    if tasks[index]['done']:
+        print('Task is already completed!\n')
+        return False
     tasks[index]['done'] = True
-    print('Task successfully completed!')
+    print('Task successfully completed!\n')
+    return True
 
 
 def delete_task(tasks):
     index = get_task_index(tasks)
     if index is None:
-        return
+        return False
     tasks.pop(index)
-    print('Task successfully deleted!')
+    print('Task successfully deleted!\n')
+    return True
+
+
+def save_tasks(tasks, filename):
+    with open(filename, 'w', encoding='utf-8') as file:
+        json.dump(tasks, file, indent=4)
+
+
+def load_tasks(filename):
+    try:
+        with open(filename, 'r', encoding='utf-8') as file:
+            return json.load(file)
+    except FileNotFoundError:
+        return []
 
 
 def main():
-    tasks = []
+    tasks = load_tasks(TASKS_FILE)
 
     while True:
         show_menu()
         choice = input('Choose an option: ').strip()
         if choice == '1':
-            add_task(tasks)
+            if add_task(tasks):
+                save_tasks(tasks, TASKS_FILE)
         elif choice == '2':
             show_tasks(tasks)
         elif choice == '3':
-            complete_task(tasks)
+            if complete_task(tasks):
+                save_tasks(tasks, TASKS_FILE)
         elif choice == '4':
-            delete_task(tasks)
+            if delete_task(tasks):
+                save_tasks(tasks, TASKS_FILE)
         elif choice == '5':
             print('Goodbye')
             break
